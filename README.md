@@ -14,7 +14,7 @@ Code lives in [`nb-job-scraper/`](nb-job-scraper/).
 | 4 | Run again without manually copying/entering data | Re-run the same command; matching jobs update by URL (no duplicate rows, no hand entry) |
 
 **Primary demo source:** Government of New Brunswick  
-**Optional second source:** Medavie (public Workday jobs API) — use `--employer all` if you want both
+**Optional second source:** Medavie (public Workday jobs API) — use `--employer all --medavie-nb-only` if you want both
 
 ### Fields collected
 
@@ -55,39 +55,50 @@ pip install -r requirements.txt
 
 ### 3. Run the demo (GNB)
 
+Use the venv’s Python (avoids `No module named 'bs4'` if the venv isn’t activated):
+
 ```powershell
+.\.venv\Scripts\python.exe -m job_scraper --employer gnb
+```
+
+Or activate first, then use plain `python`:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
 python -m job_scraper --employer gnb
 ```
 
 Takes about **1.5–2 minutes** (polite one-by-one detail requests).
 
 Then open `output/jobs.csv` in Excel (or any spreadsheet app).  
-If columns look cut off: select all → double-click a column edge to autofit.
+If columns look cut off: select all → double-click a column edge to autofit.  
+A sample screenshot is in [`nb-job-scraper/ExampleCSVOutput.png`](nb-job-scraper/ExampleCSVOutput.png).
 
-**Windows tip:** close the CSV before running again so the file isn’t locked.
+**Windows tip:** close the CSV (and Excel) before running again so the file isn’t locked.
 
 ### Optional commands
 
 ```powershell
-# Medavie only
-python -m job_scraper --employer medavie
+# Medavie only (NB-looking postings)
+.\.venv\Scripts\python.exe -m job_scraper --employer medavie --medavie-nb-only
 
-# Both employers
-python -m job_scraper --employer all
+# Both employers (GNB + Medavie NB-looking)
+.\.venv\Scripts\python.exe -m job_scraper --employer all --medavie-nb-only
 
-# Faster GNB (listing only, skip detail pages)
-python -m job_scraper --employer gnb --skip-gnb-details
+# Faster GNB (listing only, skip detail pages — seconds, not minutes)
+.\.venv\Scripts\python.exe -m job_scraper --employer gnb --skip-gnb-details
 ```
 
-The CSV contains only what you just scraped (`gnb` → GNB only; `all` → both).
+The CSV contains only what you just scraped (`gnb` → GNB only; `medavie` → Medavie only; `all` → both).
 
-## Live demo script (2 minutes of talking)
+## Live demo script
 
 1. Show the public career page: https://ere.gnb.ca/competition.aspx  
-2. Run: `python -m job_scraper --employer gnb`  
-3. Open `output/jobs.csv` — point out structured columns (employer, title, location, link, collected date)  
-4. **Close** the CSV, run the **same command** again  
-5. Reopen the CSV — same postings, updated `collected_at`, **no duplicates**, nothing typed by hand  
+2. In terminal: `cd nb-job-scraper`  
+3. Run: `.\.venv\Scripts\python.exe -m job_scraper --employer gnb` (wait ~1.5–2 minutes)  
+4. Open `output/jobs.csv` — point out structured columns (employer, title, location, link, collected date)  
+5. **Close** the CSV, run the **same command** again  
+6. Reopen the CSV — same postings, updated `collected_at`, **no duplicates**, nothing typed by hand  
 
 That covers all four expected-outcome steps.
 
@@ -102,8 +113,9 @@ That covers all four expected-outcome steps.
 
 - Simple end-to-end demo — no UI, no scheduling, not a production system  
 - Only public career pages / APIs  
-- Medavie postings can be Canada-wide; use `--medavie-nb-only` for New Brunswick–looking results  
+- Without `--medavie-nb-only`, Medavie results are Canada-wide; with the flag they are filtered to NB-looking locations  
 - Full GNB scrape takes about 1.5–2 minutes because each posting is fetched politely one at a time  
+- Without `--skip-gnb-details`, GNB also follows each listing to capture a stable link + description  
 
 ## Possible next steps
 
