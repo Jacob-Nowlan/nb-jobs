@@ -9,8 +9,8 @@ import requests
 
 USER_AGENT = (
     "NB-Job-Scraper-Demo/1.0 "
-    "(+https://origin.cursor.com; interview assignment; "
-    "contact via repo README; sequential requests only)"
+    "(+https://github.com/Jacob-Nowlan/nb-jobs; "
+    "assignment demo; sequential requests only)"
 )
 
 DEFAULT_TIMEOUT = 60

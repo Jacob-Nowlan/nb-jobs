@@ -49,9 +49,14 @@ def upsert_jobs(path: Path, records: list[JobRecord]) -> tuple[int, int, int]:
         existing[url] = record
 
     rows = [existing[key].to_csv_row() for key in sorted(existing.keys())]
-    with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
+    try:
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
+            writer.writeheader()
+            writer.writerows(rows)
+    except PermissionError as exc:
+        raise PermissionError(
+            f"Cannot write {path} — close the CSV in Excel/Cursor and try again."
+        ) from exc
 
     return len(rows), inserted, updated

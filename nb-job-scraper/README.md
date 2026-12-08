@@ -30,9 +30,17 @@ A Python script visits those pages, extracts job info, and saves it to `output/j
 
 ## How to run
 
-### First time setup
+### Project folder
 
-Open a terminal in this folder, then:
+After cloning this repo, go into the project folder first:
+
+```powershell
+cd nb-job-scraper
+```
+
+All setup and run commands below must be run from that folder.
+
+### First time setup
 
 **Windows (PowerShell)**
 
@@ -45,6 +53,7 @@ pip install -r requirements.txt
 **macOS / Linux**
 
 ```bash
+cd nb-job-scraper
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -63,14 +72,18 @@ python -m job_scraper --employer medavie
 python -m job_scraper --employer all
 ```
 
-Open `output/jobs.csv` in Excel (or any spreadsheet app). If columns look cut off, select all and double-click a column edge to autofit. Close the CSV before running again on Windows so the file isn’t locked.
+Open `output/jobs.csv` in Excel (or any spreadsheet app). If columns look cut off, select all and double-click a column edge to autofit.
 
-### Show that re-running works
+**Windows tip:** close the CSV before running again so the file isn’t locked (`Permission denied`).
 
-1. Run `python -m job_scraper --employer gnb`
-2. Open `output/jobs.csv`
-3. Run the same command again
-4. You’ll see jobs updated (new `collected_at` time) without creating duplicate rows for the same posting
+### Live demo (manual)
+
+1. `cd` into `nb-job-scraper` and activate `.venv`
+2. Run `python -m job_scraper --employer gnb`
+3. Open `output/jobs.csv` and show the extracted jobs
+4. **Close** the CSV
+5. Run the same command again
+6. Reopen the CSV — same jobs, new `collected_at` times, **no duplicate rows**
 
 ## Approach (short)
 
