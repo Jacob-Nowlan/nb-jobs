@@ -28,12 +28,18 @@ def load_jobs(path: Path) -> dict[str, JobRecord]:
 
 def upsert_jobs(path: Path, records: list[JobRecord]) -> tuple[int, int, int]:
     """
-    Merge records into CSV by job_url.
+    Write this run's records to CSV, keyed by job_url.
+
+    The file is replaced with only the jobs from the current run (so
+    `--employer gnb` leaves only GNB rows). Re-running the same command
+    updates matching URLs instead of duplicating them.
 
     Returns (total_rows, inserted, updated).
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    existing = load_jobs(path)
+    previous = load_jobs(path)
+
+    by_url: dict[str, JobRecord] = {}
     inserted = 0
     updated = 0
 
@@ -42,13 +48,13 @@ def upsert_jobs(path: Path, records: list[JobRecord]) -> tuple[int, int, int]:
         if not url:
             continue
         record.job_url = url
-        if url in existing:
+        if url in previous:
             updated += 1
-        else:
+        elif url not in by_url:
             inserted += 1
-        existing[url] = record
+        by_url[url] = record
 
-    rows = [existing[key].to_csv_row() for key in sorted(existing.keys())]
+    rows = [by_url[key].to_csv_row() for key in sorted(by_url.keys())]
     try:
         with path.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
